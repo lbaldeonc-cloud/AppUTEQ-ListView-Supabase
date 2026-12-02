@@ -60,5 +60,34 @@ app/src/main/java/ec/edu/uteq/apputeq/
     └── Utilidades.kt            # abrirEnlace() con Intent
 ```
 
-## Capturas
-Coloca aquí las capturas de las tres interfaces en funcionamiento (`capturas/`).
+## Capturas de la app
+Capturas de las tres interfaces en funcionamiento (agregar en la carpeta `capturas/`):
+
+| Noticias | Videos | Revistas |
+|---|---|---|
+| ![Noticias](capturas/noticias.png) | ![Videos](capturas/videos.png) | ![Revistas](capturas/revistas.png) |
+
+## Diseño de referencia
+
+### 1. Noticias UTEQ
+<p>
+  <img src="docs/referencia/noticias_1.png" width="32%">
+  <img src="docs/referencia/noticias_2.png" width="32%">
+  <img src="docs/referencia/noticias_3.png" width="32%">
+</p>
+
+### 2. YouTube Noticias UTEQ
+<p>
+  <img src="docs/referencia/videos_1.png" width="45%">
+  <img src="docs/referencia/videos_2.png" width="45%">
+</p>
+
+### 3. Revista Mensual UTEQ
+<p>
+  <img src="docs/referencia/revistas_1.png" width="45%">
+  <img src="docs/referencia/revistas_2.png" width="45%">
+</p>
+
+## APK
+El APK se compila automáticamente con GitHub Actions en cada push y se publica en la rama
+[`apk`](../../tree/apk) (archivo `AppUTEQ.apk`).
