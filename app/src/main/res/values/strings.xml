@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">UTEQ Informa</string>
+    <string name="noticias">Noticias</string>
+    <string name="videos">Videos</string>
+    <string name="revistas">Revistas</string>
+    <string name="publicada_el">Publicada el: %1$s</string>
+    <string name="publicado_el">Publicado el: %1$s</string>
+    <string name="anio_mes">Año: %1$d Mes %2$d</string>
+    <string name="revista_mensual">Revista Mensual UTEQ</string>
+    <string name="pie">UTEQ 2025</string>
+    <string name="falta_config">Configura SUPABASE_URL y SUPABASE_KEY en local.properties y vuelve a compilar.</string>
+    <string name="error_carga">No se pudo cargar la información:\n%1$s</string>
+</resources>

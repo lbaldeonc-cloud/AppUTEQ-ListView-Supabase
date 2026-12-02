@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<menu xmlns:android="http://schemas.android.com/apk/res/android">
+    <item android:id="@+id/nav_noticias" android:icon="@drawable/ic_web" android:title="@string/noticias" />
+    <item android:id="@+id/nav_videos" android:icon="@drawable/ic_youtube" android:title="@string/videos" />
+    <item android:id="@+id/nav_revistas" android:icon="@drawable/ic_pdf" android:title="@string/revistas" />
+</menu>

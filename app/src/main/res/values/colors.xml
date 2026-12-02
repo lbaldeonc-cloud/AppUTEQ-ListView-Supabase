@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Colores institucionales UTEQ -->
+    <color name="uteq_verde">#1B7A2E</color>
+    <color name="uteq_verde_oscuro">#0F5A1F</color>
+    <color name="uteq_verde_claro">#4CAF50</color>
+    <color name="uteq_institucional">#5A8A44</color>
+    <color name="uteq_amarillo">#CCCC00</color>
+    <color name="uteq_dorado">#C9A227</color>
+    <color name="uteq_naranja">#F28C28</color>
+    <color name="texto_titulo">#45434C</color>
+    <color name="enlace">#5B4BA6</color>
+    <color name="icono_calendario">#5468E8</color>
+    <color name="icono_web">#0A12E0</color>
+    <color name="icono_youtube">#E8372C</color>
+    <color name="divisor">#DDDDDD</color>
+    <color name="fondo">#FFFFFF</color>
+    <color name="fondo_revistas">#FDF7FD</color>
+    <color name="white">#FFFFFF</color>
+</resources>
