@@ -6,7 +6,8 @@ plugins {
     id("org.jetbrains.kotlin.plugin.serialization")
 }
 
-// Credenciales de Supabase leídas desde local.properties (no se suben a GitHub)
+// Credenciales de Supabase: se leen de local.properties y, si no están, se usan las del proyecto
+// "UTEQ Informa". La anon key es pública (solo lectura gracias a las políticas RLS).
 val localProps = Properties().apply {
     val f = rootProject.file("local.properties")
     if (f.exists()) f.inputStream().use { load(it) }
@@ -23,8 +24,8 @@ android {
         versionCode = 1
         versionName = "1.0"
 
-        buildConfigField("String", "SUPABASE_URL", "\"${localProps.getProperty("SUPABASE_URL", "")}\"")
-        buildConfigField("String", "SUPABASE_KEY", "\"${localProps.getProperty("SUPABASE_KEY", "")}\"")
+        buildConfigField("String", "SUPABASE_URL", "\"${localProps.getProperty("SUPABASE_URL", "https://ewmlignzwuzkozstmsjk.supabase.co")}\"")
+        buildConfigField("String", "SUPABASE_KEY", "\"${localProps.getProperty("SUPABASE_KEY", "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImV3bWxpZ256d3V6a296c3Rtc2prIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTYyMDQ5NTgsImV4cCI6MjExMTc4MDk1OH0.LubZfXFG1iMcoxlQWt48uVzg4bhIFDRoMSXuGILBRIA")}\"")
     }
 
     buildTypes {

@@ -19,7 +19,8 @@ Universidad Técnica Estatal de Quevedo consumiendo Supabase con el SDK oficial 
 
 ## Configuración
 1. Abre el proyecto en Android Studio.
-2. En `local.properties` (raíz del proyecto) agrega:
+2. El proyecto ya trae configurado el Supabase "UTEQ Informa" (`https://ewmlignzwuzkozstmsjk.supabase.co`).
+   Si quieres usar otro, en `local.properties` (raíz del proyecto) agrega:
    ```properties
    SUPABASE_URL=https://TU-PROYECTO.supabase.co
    SUPABASE_KEY=TU_ANON_KEY
