@@ -30,7 +30,9 @@ class NoticiasAdapter(context: Context, private val noticias: List<Noticia>) :
         val n = noticias[position]
 
         h.categoria.text = n.categoria
-        h.categoria.setTextColor(colorCategoria(n.categoria))
+        h.categoria.setTextColor(
+            runCatching { Color.parseColor(n.colorCategoria) }.getOrElse { colorCategoria(n.categoria) }
+        )
         h.titular.text = n.titular
         h.fecha.text = context.getString(R.string.publicada_el, soloFecha(n.fechaPublicacion))
         h.enlace.text = n.url
@@ -47,10 +49,10 @@ class NoticiasAdapter(context: Context, private val noticias: List<Noticia>) :
 
     private fun colorCategoria(categoria: String?): Int =
         when (categoria?.trim()?.lowercase()) {
-            "institucional" -> context.getColor(R.color.uteq_institucional)
-            "académica", "academica" -> context.getColor(R.color.uteq_amarillo)
-            "investigación", "investigacion" -> context.getColor(R.color.uteq_naranja)
-            "vinculación", "vinculacion" -> Color.parseColor("#2E7D9A")
+            "institucional" -> Color.parseColor("#5A884B")
+            "académica", "academica" -> Color.parseColor("#D3D006")
+            "investigación", "investigacion" -> Color.parseColor("#CA9E12")
+            "social/cultural" -> Color.parseColor("#15633C")
             else -> context.getColor(R.color.uteq_verde)
         }
 }

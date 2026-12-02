@@ -28,33 +28,21 @@ Universidad Técnica Estatal de Quevedo consumiendo Supabase con el SDK oficial 
 
 > `local.properties` está en `.gitignore`, así tu clave no se sube a GitHub.
 
-## Columnas esperadas
-Los nombres de columna están en `app/src/main/java/ec/edu/uteq/apputeq/data/Modelos.kt`.
-Si tus tablas usan otros nombres, cambia solo el `@SerialName("...")` (y el nombre de la
-columna en `order(...)` de `SupabaseRepositorio.kt` si es la de fecha/año/mes).
+## Base de datos (carpeta `supabase/`)
+Scripts entregados por el docente. En tu proyecto de Supabase abre **SQL Editor** y ejecútalos en orden:
 
-```sql
-create table noticias (
-  id bigint generated always as identity primary key,
-  categoria text, titular text, imagen text,
-  fecha_publicacion date, url text
-);
-create table videos_youtube (
-  id bigint generated always as identity primary key,
-  titulo text, portada text, fecha_publicacion date, url text
-);
-create table revistas (
-  id bigint generated always as identity primary key,
-  titulo text, portada text, anio int, mes int, url text
-);
--- Lectura pública con la anon key
-alter table noticias enable row level security;
-alter table videos_youtube enable row level security;
-alter table revistas enable row level security;
-create policy "lectura" on noticias for select using (true);
-create policy "lectura" on videos_youtube for select using (true);
-create policy "lectura" on revistas for select using (true);
-```
+1. `01_uteq_tablas.sql` – crea las tablas con lectura pública (RLS)
+2. `02_insert_noticias.sql` – 37 noticias
+3. `03_insert_videos_youtube.sql` – 100 videos
+4. `04_insert_revistas.sql` – 70 revistas
+
+Columnas usadas por la app:
+
+| Tabla | Columnas |
+|---|---|
+| `noticias` | `categoria`, `titulo`, `imagen`, `fecha_publicacion`, `url`, `datos_api` (color de categoría) |
+| `videos_youtube` | `titulo`, `imagen`, `fecha_publicacion`, `url` |
+| `revistas` | `titulo`, `imagen`, `anio`, `mes`, `url` |
 
 ## Estructura
 ```
