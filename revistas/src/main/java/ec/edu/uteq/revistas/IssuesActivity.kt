@@ -25,14 +25,8 @@ class IssuesActivity : AppCompatActivity() {
     private fun cargar() {
         mostrarEstado("Cargando ediciones…", true)
         Api.cancelar(this, this)
-        // El servicio acepta j_id (guía) o id (enlace de la actividad); se prueba en ese orden
-        consultar("issues.php?j_id=${Uri.encode(id)}") { vacio ->
-            if (vacio) consultar("issues.php?id=${Uri.encode(id)}") { }
-        }
-    }
-
-    private fun consultar(ruta: String, alTerminar: (Boolean) -> Unit) {
-        Api.get(this, this, ruta, { arr -> mostrar(arr); alTerminar(datos.isEmpty()) },
+        // journal_id dinámico recibido por Intent (verificado: el servicio usa el parámetro j_id)
+        Api.get(this, this, "issues.php?j_id=${Uri.encode(id)}", { arr -> mostrar(arr) },
             { mostrarEstado("$it · Tocar para reintentar") })
     }
 

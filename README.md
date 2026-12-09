@@ -91,3 +91,38 @@ Capturas de las tres interfaces en funcionamiento (agregar en la carpeta `captur
 ## APK
 El APK se compila automáticamente con GitHub Actions en cada push y se publica en la rama
 [`apk`](../../tree/apk) (archivo `AppUTEQ.apk`).
+
+---
+
+# App 2 · Revistas científicas UTEQ (RecyclerView + Volley + Glide)
+
+Módulo **`revistas/`** (paquete `ec.edu.uteq.revistas`). Consume los servicios REST del portal de revistas de la UTEQ:
+
+| Pantalla | Servicio | Recibe por Intent |
+|---|---|---|
+| `RevistasActivity` | `journals.php` | — |
+| `IssuesActivity` | `issues.php?j_id={journal_id}` | `journal_id` |
+| `PubsActivity` | `pubs.php?i_id={issue_id}` | `issue_id` |
+| `HtmlActivity` | galerada HTML (WebView) | `url` |
+
+- Modelos: `Revista.kt`, `Issue.kt`, `Publicacion.kt`. Adaptadores independientes: `RevistaAdapter`, `IssueAdapter`, `PublicacionAdapter`.
+- Servicio común Volley: `Api.kt` (una sola `RequestQueue`, tags, reintentos, mensajes de error).
+- Tocar un artículo muestra el **resumen**; **PDF** se descarga con `DownloadManager`; **HTML** se abre en un WebView restringido al dominio de la UTEQ.
+- Estados: cargando, sin resultados, sin conexión / error del servidor, y **tocar para reintentar**.
+- Sin IDs fijos: todo se navega con los IDs que devuelve el servicio.
+
+**APK:** rama [`apk`](../../tree/apk) → `RevistasUTEQ.apk` · **Informe PDF:** [`docs/Informe_App_Revistas_UTEQ.pdf`](docs/Informe_App_Revistas_UTEQ.pdf) · **Muestras JSON:** [`docs/ws/`](docs/ws)
+
+### Capturas (emulador Android 14)
+
+| Revistas | Ediciones | Artículos |
+|---|---|---|
+| ![](capturas_revistas/1_revistas.png) | ![](capturas_revistas/2_ediciones.png) | ![](capturas_revistas/3_articulos.png) |
+
+| Resumen | HTML | PDF descargado |
+|---|---|---|
+| ![](capturas_revistas/4_resumen.png) | ![](capturas_revistas/5_html.png) | ![](capturas_revistas/6_pdf_notificacion.png) |
+
+| Sin conexión | Reintento | Regreso (Atrás) |
+|---|---|---|
+| ![](capturas_revistas/8_sin_conexion.png) | ![](capturas_revistas/9_reintento_ok.png) | ![](capturas_revistas/7_regreso_ediciones.png) |
