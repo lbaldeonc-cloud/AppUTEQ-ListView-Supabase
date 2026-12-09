@@ -14,3 +14,4 @@ dependencyResolutionManagement {
 }
 rootProject.name = "AppUTEQ"
 include(":app")
+include(":revistas")

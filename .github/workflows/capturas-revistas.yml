@@ -1,0 +1,69 @@
+name: Capturas Revistas UTEQ
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - ".github/workflows/capturas-revistas.yml"
+      - ".github/scripts/capturas_revistas.sh"
+      - "revistas/**"
+
+permissions:
+  contents: write
+
+jobs:
+  capturas:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 17
+
+      - uses: gradle/actions/setup-gradle@v4
+
+      - name: Consultar los servicios web (muestras JSON)
+        run: |
+          mkdir -p docs/ws
+          B=https://revistas.uteq.edu.ec/ws
+          curl -sS -m 30 "$B/journals.php" -o docs/ws/journals.json || true
+          J=$(python3 -c "import json;print(json.loads(open('docs/ws/journals.json',encoding='utf-8-sig').read())[0]['journal_id'])" || echo 2)
+          curl -sS -m 30 "$B/issues.php?j_id=$J" -o docs/ws/issues_j_id.json || true
+          curl -sS -m 30 "$B/issues.php?id=$J" -o docs/ws/issues_id.json || true
+          I=$(python3 -c "import json;print(json.loads(open('docs/ws/issues_j_id.json',encoding='utf-8-sig').read())[0]['issue_id'])" || echo 125)
+          curl -sS -m 30 "$B/pubs.php?i_id=$I" -o docs/ws/pubs.json || true
+          ls -la docs/ws; head -c 1500 docs/ws/*.json
+
+      - name: Compilar APK
+        run: chmod +x gradlew && ./gradlew :revistas:assembleDebug
+
+      - name: Habilitar KVM
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+
+      - name: Abrir la app en el emulador y tomar capturas
+        uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 34
+          target: google_apis
+          arch: x86_64
+          profile: pixel_6
+          disable-animations: true
+          emulator-options: -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim
+          script: bash .github/scripts/capturas_revistas.sh
+
+      - name: Subir capturas al repositorio
+        if: always()
+        run: |
+          git config user.name "github-actions"
+          git config user.email "github-actions@users.noreply.github.com"
+          git add capturas_revistas docs/ws
+          git commit -m "Capturas de Revistas UTEQ [skip ci]" || exit 0
+          git pull --rebase origin main
+          git push origin HEAD:main
