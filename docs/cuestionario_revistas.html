@@ -1,0 +1,329 @@
+<title>Cuestionario Revistas UTEQ</title>
+<meta name="claude:search" content="Cuestionario interactivo de opción múltiple para estudiar la práctica de la app Android Revistas UTEQ: RecyclerView, Adapter, ViewHolder, Volley, Glide, Intents, DownloadManager y WebView. Al elegir una opción marca si es correcta o incorrecta y explica por qué, con la respuesta correcta. Similar a un examen de práctica o simulador de evaluación.">
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Source+Sans+3:wght@400;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+/* VOICE everyday study, calm and clear
+   IDEA the professor's printed "Cuestionario resuelto" sheet, made interactive
+   PICTURE the question card itself, large, with its options and feedback
+   COLOUR UTEQ green #17623B, gold #C7A30A, white ground; night deep green-black
+   TYPE Source Sans 3 + JetBrains Mono for code
+   LAYOUT green band with title + score, then one column of question cards (max 860px) */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0d1611);--card:light-dark(#f7faf8,#14211a);--line:light-dark(#d6e4d9,#264232);--ink:light-dark(#16231b,#e6efe9);--soft:light-dark(#4d5e53,#a9bbb0);--g:#17623B;--g2:light-dark(#17623B,#4fbf83);--gold:light-dark(#9c7f05,#e0bf33);--okbg:light-dark(#e7f4ec,#173523);--bad:light-dark(#b3261e,#ff8a80);--badbg:light-dark(#fcecea,#3a1916);--retro:light-dark(#fbf7ea,#2a2614)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Source Sans 3",system-ui,sans-serif;overflow-x:clip}
+.top{background:var(--g);color:#fff;margin-top:calc(-1*env(safe-area-inset-top,0px));padding-top:calc(env(safe-area-inset-top,0px) + 28px);padding-bottom:24px;padding-left:max(5vw,16px,env(safe-area-inset-left,0px));padding-right:max(5vw,16px,env(safe-area-inset-right,0px));border-bottom:4px solid #C7A30A}
+.wrap{max-width:860px;margin:0 auto}
+.uni{font-weight:700;font-size:14px;color:#f1dd85}
+h1{font-size:clamp(28px,5vw,40px);line-height:1.08;letter-spacing:-.02em;margin:6px 0 8px}
+.sub{margin:0;color:#d8eadf;font-size:16px}
+.bar{position:sticky;top:env(safe-area-inset-top,0px);z-index:5;background:var(--bg);border-bottom:1px solid var(--line);padding:10px max(5vw,16px)}
+.bar .wrap{display:flex;flex-wrap:wrap;gap:10px 16px;align-items:center}
+.score{font-weight:700;font-size:17px;white-space:nowrap}
+.score b{color:var(--g2)}.score i{font-style:normal;color:var(--bad)}
+.prog{flex:1 1 160px;height:8px;background:var(--line);border-radius:4px;overflow:hidden}
+.prog span{display:block;height:100%;background:var(--g2);width:0;transition:width .3s}
+button{font:inherit;cursor:pointer}
+.btn{border:1px solid var(--g2);background:transparent;color:var(--g2);border-radius:8px;padding:8px 14px;font-weight:600;min-height:40px}
+.btn.fill{background:var(--g);color:#fff;border-color:var(--g)}
+.btn:hover{filter:brightness(1.1)}
+main{padding:20px max(5vw,16px) 60px}
+.q{margin:0 auto 26px;max-width:860px}
+.qh{background:var(--g);color:#fff;font-weight:700;font-size:14px;padding:9px 16px;border-radius:8px}
+.qt{font-weight:700;font-size:19px;margin:14px 0 4px}
+.qp{margin:0 0 12px}
+pre{background:var(--card);border:1px solid var(--line);border-radius:8px;padding:10px 12px;font:13.5px/1.5 "JetBrains Mono",monospace;overflow-x:auto;margin:0 0 12px}
+code{font-family:"JetBrains Mono",monospace;font-size:.88em}
+.op{display:flex;gap:14px;align-items:flex-start;width:100%;text-align:left;background:var(--card);border:1px solid var(--line);border-radius:10px;padding:12px 14px;margin:0 0 9px;color:var(--ink);min-height:48px}
+.op:hover:not([disabled]){border-color:var(--g2)}
+.op[disabled]{cursor:default}
+.lt{flex:0 0 28px;height:28px;border-radius:6px;background:var(--line);display:grid;place-items:center;font-weight:700;font-size:14px;color:var(--soft)}
+.ot{flex:1;overflow-wrap:anywhere}
+.tag{display:block;font-size:13px;font-weight:700;margin-bottom:2px}
+.op.ok{background:var(--okbg);border-color:var(--g2);box-shadow:inset 4px 0 0 var(--g2)}
+.op.ok .lt{background:var(--g);color:#fff}.op.ok .tag{color:var(--g2)}
+.op.no{background:var(--badbg);border-color:var(--bad);box-shadow:inset 4px 0 0 var(--bad)}
+.op.no .lt{background:var(--bad);color:#fff}.op.no .tag{color:var(--bad)}
+.op.dim{opacity:.6}
+.fb{border:1px solid var(--line);border-left:4px solid var(--gold);background:var(--retro);border-radius:8px;padding:12px 14px;margin-top:4px}
+.fb h4{margin:0 0 4px;font-size:14px;color:var(--soft)}
+.fb p{margin:0 0 8px}.fb p:last-child{margin:0}
+.fb .why{font-weight:600}
+.end{max-width:860px;margin:0 auto;text-align:center;padding:24px;border:1px solid var(--line);border-radius:12px;background:var(--card)}
+.end strong{display:block;font-size:44px;color:var(--g2);line-height:1.1}
+</style>
+
+<header class="top"><div class="wrap">
+  <div class="uni">Universidad Técnica Estatal de Quevedo · Aplicaciones Móviles</div>
+  <h1>Cuestionario: App Revistas UTEQ</h1>
+  <p class="sub">RecyclerView, Adapter, ViewHolder, Volley, Glide, Intents, PDF y HTML. Elige una opción: verás si está bien, por qué, y cuál es la correcta.</p>
+</div></header>
+
+<div class="bar"><div class="wrap">
+  <span class="score">Correctas <b id="ok">0</b> · Incorrectas <i id="bad">0</i> · <span id="done">0</span>/<span id="tot">0</span></span>
+  <div class="prog"><span id="pb"></span></div>
+  <button class="btn" id="mix">Mezclar preguntas</button>
+  <button class="btn fill" id="reset">Reiniciar</button>
+</div></div>
+
+<main id="list"></main>
+
+<script>
+{
+const N='Ninguna de las anteriores.';
+const Q=[
+{t:'¿Qué combinación de componentes muestra la lista de revistas reutilizando las filas al desplazarse?',
+o:[['ListView + ArrayAdapter<String>','ArrayAdapter<String> solo muestra texto y la práctica pide RecyclerView, no ListView.'],
+['RecyclerView + Adapter + ViewHolder','RecyclerView recicla las filas y el ViewHolder guarda las referencias de las vistas, así no se repite findViewById en cada fila.'],
+['ScrollView + varios TextView','Un ScrollView crea todas las vistas a la vez y no recicla nada; no sirve para listas que vienen del servicio.'],[N,'Sí existe una opción correcta: la B.']],c:1,
+r:'La práctica usa RecyclerView con un Adapter propio (RevistaAdapter) y una clase Holder que extiende RecyclerView.ViewHolder.'},
+
+{t:'¿En qué método del Adapter se infla el layout item_revista.xml?',
+code:'LayoutInflater.from(p.context).inflate(R.layout.item_revista, p, false)',
+o:[['onBindViewHolder()','onBindViewHolder solo asigna datos a un Holder que ya existe; no infla layouts.'],
+['getItemCount()','getItemCount solo devuelve cuántos elementos hay (datos.size).'],
+['onCreateViewHolder()','onCreateViewHolder crea la vista de la fila inflando el XML y la envuelve en un Holder. Se llama solo cuando hace falta una fila nueva.'],[N,'La correcta es la C.']],c:2,
+r:'onCreateViewHolder crea la fila (se infla una vez) y onBindViewHolder la llena con los datos de cada posición.'},
+
+{t:'¿Qué método del Adapter asigna título, sigla y portada de la revista en cada posición?',
+o:[['onBindViewHolder(h, pos)','Recibe el Holder y la posición; con datos[pos] se llenan h.titulo, h.sigla y la portada con Glide.'],
+['onCreateViewHolder(p, t)','Este solo crea la vista de la fila; no conoce la posición del dato.'],
+['onDestroy()','onDestroy es del ciclo de vida de la Activity; ahí se cancelan peticiones, no se pintan filas.'],[N,'La A es correcta.']],c:0,
+r:'onBindViewHolder se ejecuta cada vez que una fila aparece o se recicla, por eso ahí se colocan los datos actuales.'},
+
+{t:'El RecyclerView está bien conectado al adaptador, pero no aparece nada en pantalla. ¿Qué falta configurar?',
+o:[['android:orientation en el item XML','La orientación del item no decide si la lista se dibuja.'],
+['Un ArrayAdapter adicional','No se necesita otro adaptador; ya existe RevistaAdapter.'],
+['El permiso READ_EXTERNAL_STORAGE','Ese permiso no tiene relación con dibujar la lista.'],
+[N,'Correcto: ninguna de esas. Lo que falta es layoutManager = LinearLayoutManager(this); sin LayoutManager el RecyclerView no sabe cómo ubicar las filas.']],c:3,
+r:'En Pantalla.kt se hace lista.layoutManager = LinearLayoutManager(...) y lista.adapter = adaptador. Sin LayoutManager, RecyclerView no muestra filas.'},
+
+{t:'¿Por qué Api.kt usa StringRequest y luego convierte el texto con JSONArray(texto.removePrefix("\\uFEFF").trim())?',
+o:[['Porque Volley no permite peticiones GET','Volley sí permite GET; de hecho se usa Request.Method.GET.'],
+['Porque el servicio PHP puede enviar un BOM al inicio y eso rompe el parseo directo','El BOM (\\uFEFF) es un carácter invisible al inicio. Si se quita antes de crear el JSONArray, el JSON se lee bien.'],
+['Para convertir la respuesta en XML','La respuesta es JSON, no XML.'],[N,'La B es correcta.']],c:1,
+r:'Leer como texto permite limpiar el BOM y validar el JSON; si falla se muestra "Respuesta JSON no válida".'},
+
+{t:'¿Por qué Api.kt mantiene una sola RequestQueue creada con applicationContext?',
+code:'cola ?: Volley.newRequestQueue(c.applicationContext).also { cola = it }',
+o:[['Para que cada Activity tenga su propia cola','Es justo lo contrario: una sola cola compartida.'],
+['Para reutilizar hilos y caché y no retener una Activity cerrada en memoria','Una cola única evita crear hilos de red por pantalla, y usar applicationContext evita fugas de memoria de la Activity.'],
+['Porque Volley solo funciona con applicationContext','Volley acepta cualquier Context; se elige applicationContext por buena práctica.'],[N,'La B es correcta.']],c:1,
+r:'Es el "servicio Volley común" que pide la actividad: un objeto Api con una RequestQueue para toda la app.'},
+
+{t:'Al tocar una revista, ¿cómo se envía su identificador a la pantalla de ediciones?',
+o:[['Intent(it.context, IssuesActivity::class.java) + putExtra("journal_id", x.id)','El Intent abre IssuesActivity y putExtra lleva el journal_id de la revista tocada, sin valores fijos.'],
+['Guardando el id en strings.xml','strings.xml es para textos fijos; el id viene del servicio y cambia.'],
+['Intent(Intent.ACTION_VIEW, Uri.parse(id))','ACTION_VIEW abre una app externa con una URL; aquí se navega a otra Activity propia.'],[N,'La A es correcta.']],c:0,
+r:'En IssuesActivity se recibe con intent.getStringExtra("journal_id").orEmpty().'},
+
+{t:'¿Qué URL consulta IssuesActivity para traer las ediciones de la revista recibida?',
+o:[['issues.php?id=125','125 es un ID fijo y además el parámetro id no es el que usa el servicio (responde "Falta el ID del Journal").'],
+['pubs.php?i_id={journal_id}','pubs.php trae artículos y espera un issue_id, no un journal_id.'],
+['issues.php?j_id=${Uri.encode(id)}','j_id es el parámetro que espera el servicio y el id llega dinámico desde el Intent.'],[N,'La C es correcta.']],c:2,
+r:'GET issues.php?j_id={journal_id}. Se probó en la práctica: con j_id devuelve 20 ediciones de CSYE.'},
+
+{t:'¿Para qué sirve Uri.encode(id) al construir "issues.php?j_id=${Uri.encode(id)}"?',
+o:[['Para cifrar el id y protegerlo','Uri.encode no cifra nada; solo codifica caracteres.'],
+['Para escapar caracteres especiales y que el parámetro llegue íntegro en la URL','Si el valor tuviera espacios, & o ?, romperían la URL; encode los convierte en %XX.'],
+['Para convertir el id en número entero','El id sigue siendo String.'],[N,'La B es correcta.']],c:1,
+r:'Es una buena práctica al pegar valores dinámicos en una URL.'},
+
+{t:'¿Qué hace IssuesActivity si llega sin journal_id?',
+code:'id = intent.getStringExtra("journal_id").orEmpty()\nif (id.isBlank()) { finish(); return }',
+o:[['Consulta la revista 1 por defecto','No se usan IDs fijos; eso iría contra la actividad.'],
+['Lanza una excepción y cierra la app','orEmpty() evita el null y no se lanza ninguna excepción.'],
+['Cierra la pantalla para no hacer una consulta inválida','finish() cierra la Activity y return detiene onCreate; así no se llama al servicio sin id.'],[N,'La C es correcta.']],c:2,
+r:'Validar el dato recibido por Intent evita consultas vacías y errores.'},
+
+{t:'Al tocar una edición, ¿qué dato se envía a PubsActivity?',
+o:[['journal_id','journal_id identifica la revista; para los artículos hace falta la edición concreta.'],
+['issue_id','PubsActivity necesita el issue_id para consultar pubs.php?i_id={issue_id}.'],
+['publication_id','publication_id identifica un artículo, y todavía no se ha elegido ninguno.'],[N,'La B es correcta.']],c:1,
+r:'i.putExtra("issue_id", x.id) en IssueAdapter; en PubsActivity se lee con getStringExtra("issue_id").'},
+
+{t:'La guía dice "NO USAR UN issue_id FIJO EN EL CÓDIGO". ¿Por qué?',
+o:[['Porque Volley no acepta números en la URL','Volley acepta cualquier URL válida.'],
+['Porque cada revista publica ediciones nuevas y el id debe salir de la tarjeta que tocó el usuario','Con un valor fijo siempre se verían los mismos artículos y la navegación dejaría de tener sentido.'],
+['Porque los ids fijos ocupan más memoria','No es un tema de memoria.'],[N,'La B es correcta.']],c:1,
+r:'Los IDs son dinámicos: vienen del JSON (journal_id, issue_id) y viajan por Intent.'},
+
+{t:'¿Qué campos del JSON de journals.php llenan el modelo Revista?',
+o:[['journal_id, name, abbreviation, portada, description','Son los campos que lee Revista.desde(j) con optString.'],
+['id, titulo, sigla, imagen, texto','Esos nombres no existen en el JSON del servicio; optString devolvería cadenas vacías.'],
+['issue_id, title, volume, number, cover','Esos campos son de issues.php (modelo Issue).'],[N,'La A es correcta.']],c:0,
+r:'El modelo convierte cada JSONObject en un objeto Kotlin tipado.'},
+
+{t:'¿Por qué los modelos usan j.optString("campo") en lugar de j.getString("campo")?',
+o:[['optString devuelve "" si el campo no existe, en vez de lanzar JSONException','Así un campo ausente no cierra la app; solo queda vacío.'],
+['optString es más rápido porque usa caché','La diferencia no es de rendimiento.'],
+['getString no existe en org.json','Sí existe, pero lanza excepción si falta el campo.'],[N,'La A es correcta.']],c:0,
+r:'Los servicios reales pueden omitir campos (por ejemplo doi vacío); optString hace el parseo tolerante.'},
+
+{t:'En IssueAdapter, ¿qué línea arma el texto "Vol. 10 · Núm. 2 · 2026"?',
+o:[['h.meta.text = x.titulo','Eso mostraría el título, no volumen ni número.'],
+['h.meta.text = "Vol. ${x.volumen} · Núm. ${x.numero} · ${x.anio}"','Usa plantillas de string de Kotlin con los campos volume, number y year del modelo Issue.'],
+['h.meta.setImageResource(x.anio)','meta es un TextView; setImageResource es para ImageView.'],[N,'La B es correcta.']],c:1,
+r:'La segunda pantalla muestra volúmenes, números y fechas, tal como pide la actividad.'},
+
+{t:'¿Cómo se obtienen los nombres de los autores de un artículo en pubs.php?',
+o:[['j.optString("authors")','authors es un arreglo de objetos; leerlo como String daría el JSON crudo.'],
+['Recorriendo optJSONArray("authors") y uniendo el campo nombres con joinToString(", ")','Cada autor es un objeto con nombres, filiacion y email; se toman los nombres y se unen con comas.'],
+['Con Glide.load(authors)','Glide carga imágenes, no procesa JSON.'],[N,'La B es correcta.']],c:1,
+r:'En Publicacion.desde(): (0 until lista.length()).mapNotNull { lista.optJSONObject(it)?.optString("nombres") }.'},
+
+{t:'¿Cómo encuentra el modelo Publicacion los enlaces del PDF y del HTML?',
+o:[['Toma siempre la primera URL del arreglo galeys','El orden no está garantizado; podría tomar el HTML como si fuera PDF.'],
+['Recorre galeys y compara el campo label (PDF / HTML) ignorando mayúsculas, y toma UrlViewGalley','La guía dice "buscar PDF / HTML por el campo label". Además se valida que la URL sea segura.'],
+['Arma la URL concatenando el título del artículo','El título no forma parte de la URL de OJS.'],[N,'La B es correcta.']],c:1,
+r:'item.optString("label").equals(tipo, true) && Enlaces.seguro(url).'},
+
+{t:'¿Qué ocurre con los botones PDF y HTML si el artículo no tiene ese formato?',
+code:'h.pdf.isEnabled = x.pdf.isNotBlank()\nh.html.isEnabled = x.html.isNotBlank()',
+o:[['Se ocultan todos los artículos','Solo se afecta el botón, el artículo sigue visible.'],
+['El botón queda deshabilitado','Si la URL está vacía no se puede tocar; los formatos se muestran solo si existen.'],
+['Se abre un PDF de ejemplo','No se usan datos de ejemplo ni URL fijas.'],[N,'La B es correcta.']],c:1,
+r:'Así se muestran solo los formatos disponibles, como pide el punto 3 de la actividad.'},
+
+{t:'Al tocar la tarjeta de un artículo, ¿cómo se muestra el resumen (abstract) que trae etiquetas <p>?',
+o:[['h.titulo.text = x.resumen','Se mostraría en el título y con las etiquetas HTML visibles.'],
+['AlertDialog con setMessage(HtmlCompat.fromHtml(x.resumen, FROM_HTML_MODE_LEGACY))','fromHtml interpreta las etiquetas y el AlertDialog muestra el resumen con un botón Cerrar.'],
+['Abriendo el abstract en DownloadManager','DownloadManager descarga archivos; no muestra texto.'],[N,'La B es correcta.']],c:1,
+r:'Tap en tarjeta → resumen; botón PDF → descarga; botón HTML → HtmlActivity.'},
+
+{t:'¿Qué componente descarga el PDF de un artículo?',
+o:[['WebView.loadUrl(pdf)','El WebView no muestra PDF de forma nativa y no los guarda.'],
+['Glide.with(c).load(pdf)','Glide es solo para imágenes.'],
+['DownloadManager con DownloadManager.Request(Uri.parse(url))','DownloadManager descarga en segundo plano, muestra la notificación y guarda en DIRECTORY_DOWNLOADS.'],[N,'La C es correcta.']],c:2,
+r:'En Enlaces.descargar(): setTitle, setNotificationVisibility(VISIBLE_NOTIFY_COMPLETED), setDestinationInExternalFilesDir y dm.enqueue(solicitud).'},
+
+{t:'¿Por qué antes de descargar se hace vista.replace("/article/view/", "/article/download/")?',
+o:[['Porque /view/ abre el visor web de OJS y /download/ entrega el archivo PDF','Si se descargara /view/ se bajaría una página HTML en vez del PDF.'],
+['Para cambiar el dominio de la revista','El dominio sigue siendo revistas.uteq.edu.ec; solo cambia la ruta.'],
+['Porque /download/ no necesita Internet','Cualquier descarga necesita conexión.'],[N,'La A es correcta.']],c:0,
+r:'La guía advierte que esta conversión "requiere pruebas"; en el emulador la descarga terminó como "Download complete".'},
+
+{t:'¿Qué valida Enlaces.seguro(url)?',
+code:'u.scheme.equals("https", true) && u.host.equals("revistas.uteq.edu.ec", true)',
+o:[['Que el archivo pese menos de 10 MB','No revisa el tamaño.'],
+['Que la URL sea HTTPS y del dominio revistas.uteq.edu.ec','Así no se abren ni descargan enlaces de terceros que lleguen en el JSON.'],
+['Que el usuario tenga sesión iniciada','La app no tiene inicio de sesión.'],[N,'La B es correcta.']],c:1,
+r:'Se usa en Publicacion.formato(), en Enlaces.descargar() y en HtmlActivity.'},
+
+{t:'¿Qué configuración de seguridad usa HtmlActivity al mostrar la galerada HTML?',
+o:[['javaScriptEnabled = true y permitir cualquier URL','Sería menos seguro; la guía lo desactiva.'],
+['javaScriptEnabled = false, allowFileAccess = false y shouldOverrideUrlLoading = !Enlaces.seguro(url)','Se desactiva JavaScript y el acceso a archivos, y se bloquea la navegación hacia dominios ajenos.'],
+['Abrir la URL con Intent.ACTION_VIEW en Chrome','Funcionaría, pero la práctica pide un visor HTML independiente dentro de la app.'],[N,'La B es correcta.']],c:1,
+r:'Además en onDestroy se hace web.stopLoading() y web.destroy() para liberar el WebView.'},
+
+{t:'Sin Internet, Volley devuelve NoConnectionError. ¿Qué hace la app?',
+o:[['Se cierra con un error','El error se captura en el callback de error de Volley; la app no se cae.'],
+['Muestra "Sin conexión a Internet · Tocar para reintentar" y al tocar vuelve a consultar','Api.mensaje() traduce el error y la línea de estado tiene un setOnClickListener que llama a cargar().'],
+['Muestra datos guardados en strings.xml','No hay listas estáticas: los datos solo vienen del servicio.'],[N,'La B es correcta.']],c:1,
+r:'Se probó en el emulador apagando Wi-Fi y datos; al reactivarlos y tocar el mensaje se cargaron las 3 revistas.'},
+
+{t:'¿Para qué sirve req.tag = tag y Api.cancelar(this, this) en onDestroy()?',
+o:[['Para borrar los datos del servidor','cancelAll solo cancela peticiones locales pendientes.'],
+['Para cancelar las peticiones de esa pantalla y que una respuesta tardía no actualice una Activity ya cerrada','Evita trabajo inútil y errores al tocar vistas destruidas; también se cancela antes de reintentar.'],
+['Para que Volley guarde la respuesta en caché','El tag no tiene que ver con la caché.'],[N,'La B es correcta.']],c:1,
+r:'Es la misma idea de evitar respuestas antiguas que se vio con Supabase: cancelar o validar antes de actualizar el adaptador.'},
+
+{t:'¿Qué significa DefaultRetryPolicy(12000, 1, 1f) en las peticiones de Volley?',
+o:[['Esperar 12 segundos, reintentar una vez, sin aumentar el tiempo de espera','12000 ms de timeout, 1 reintento y multiplicador de backoff 1.'],
+['Hacer 12000 reintentos','El primer valor es el timeout en milisegundos, no la cantidad de reintentos.'],
+['Esperar 1 segundo entre cada petición','No define pausas entre peticiones.'],[N,'La A es correcta.']],c:0,
+r:'Si se agota el tiempo, Volley lanza TimeoutError y la app muestra "Tiempo de espera agotado".'},
+
+{t:'El servicio responde bien pero con un arreglo vacío []. ¿Qué debe mostrar la pantalla de ediciones?',
+o:[['Una lista de ediciones de ejemplo','No se permiten listas estáticas.'],
+['Nada, la pantalla en blanco','El usuario no sabría qué pasó; la actividad pide manejar "sin resultados".'],
+['"Sin ediciones · Tocar para reintentar"','Se comprueba datos.isEmpty() y se informa, permitiendo reintentar.'],[N,'La C es correcta.']],c:2,
+r:'Estados manejados: carga, sin resultados, problemas de conexión y reintentar.'},
+
+{t:'Tras llenar la lista datos con la respuesta del servicio, ¿qué se debe llamar para que el RecyclerView se actualice?',
+o:[['adaptador.notifyDataSetChanged()','Avisa al adaptador que los datos cambiaron y el RecyclerView vuelve a pintar las filas.'],
+['lista.invalidate()','invalidate redibuja la vista, pero el adaptador no sabría que hay datos nuevos.'],
+['setContentView() otra vez','Recrearía la pantalla completa y perdería la configuración.'],[N,'La A es correcta.']],c:0,
+r:'Secuencia: datos.clear() → datos.add(...) por cada objeto → adaptador.notifyDataSetChanged().'},
+
+{t:'Al desplazarse, una fila reciclada muestra un instante la portada de otra edición. ¿Cómo se evita?',
+o:[['Cargar la imagen solo en onCreateViewHolder','Así cada fila reciclada conservaría siempre la imagen de su primer uso.'],
+['En cada onBindViewHolder cargar con Glide la URL actual con placeholder y error','Glide cancela la carga anterior de ese ImageView y el placeholder limpia la imagen mientras llega la nueva.'],
+['Desactivar el reciclaje del RecyclerView','Eso quitaría la ventaja principal del RecyclerView.'],[N,'La B es correcta.']],c:1,
+r:'Glide.with(h.portada).load(x.portada).placeholder(...).error(...).into(h.portada).'},
+
+{t:'¿Qué permiso y configuración del Manifest necesita la app?',
+o:[['INTERNET; RevistasActivity como LAUNCHER y las demás Activities con exported="false"','Sin INTERNET, Volley falla. Las pantallas internas no se exponen a otras apps.'],
+['CAMERA y ACCESS_FINE_LOCATION','La app no usa cámara ni ubicación.'],
+['Solo WRITE_EXTERNAL_STORAGE','DownloadManager con setDestinationInExternalFilesDir no lo necesita, y faltaría INTERNET.'],[N,'La A es correcta.']],c:0,
+r:'Se declaran RevistasActivity (launcher), IssuesActivity, PubsActivity y HtmlActivity.'},
+
+{t:'¿Qué archivos se comparten entre las tres pantallas?',
+o:[['Revista.kt, Issue.kt y Publicacion.kt','Esos son los modelos, uno por pantalla; no se comparten.'],
+['item_revista.xml, item_issue.xml e item_pub.xml','Cada uno es la plantilla de fila de una lista distinta.'],
+['Api.kt, Pantalla.kt, activity_lista.xml y Enlaces.kt','Un único servicio REST, la misma plantilla de pantalla y las utilidades de enlaces.'],[N,'La C es correcta.']],c:2,
+r:'Síntesis de la guía: tres modelos, tres templates, tres adaptadores, tres pantallas y los archivos compartidos.'},
+
+{t:'La descripción de la revista llega como "<p>La Revista de Ciencias…</p>". ¿Cómo se muestra limpia en el TextView?',
+o:[['h.descripcion.text = x.descripcion','Se verían las etiquetas <p> en pantalla.'],
+['HtmlCompat.fromHtml(x.descripcion, HtmlCompat.FROM_HTML_MODE_LEGACY).toString()','Interpreta el HTML y deja solo el texto; con maxLines y ellipsize se recorta en la tarjeta.'],
+['Glide.with(h.descripcion).load(x.descripcion)','Glide no procesa texto.'],[N,'La B es correcta.']],c:1,
+r:'Lo mismo se aplica al abstract en el AlertDialog.'}
+];
+
+const L='ABCD',list=document.getElementById('list');
+let order=Q.map((_,i)=>i),ans={};
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const fmt=s=>esc(s).replace(/(\w+\([^)]*\)|[\w.]+\.kt|\w+\.php\S*)/g,'<code>$1</code>');
+try{const s=JSON.parse(localStorage.getItem('qrev')||'null');if(s&&s.order&&s.order.length===Q.length){order=s.order;ans=s.ans||{}}}catch(e){}
+const save=()=>{try{localStorage.setItem('qrev',JSON.stringify({order,ans}))}catch(e){}};
+
+function card(qi,n){
+  const q=Q[qi],a=ans[qi],done=a!==undefined;
+  const ops=q.o.map((o,j)=>{
+    let cls='',tag='';
+    if(done){
+      if(j===q.c){cls='ok';tag=j===a?'Tu respuesta · Correcta':'Respuesta correcta'}
+      else if(j===a){cls='no';tag='Tu respuesta · Incorrecta'}
+      else cls='dim';
+    }
+    return `<button class="op ${cls}" data-q="${qi}" data-o="${j}" ${done?'disabled':''}><span class="lt">${L[j]}</span><span class="ot">${tag?`<span class="tag">${tag}</span>`:''}${fmt(o[0])}</span></button>`;
+  }).join('');
+  let fb='';
+  if(done){
+    const ok=a===q.c;
+    fb=`<div class="fb"><h4>Retroalimentación</h4>`+
+      (ok?`<p class="why">¡Bien! La opción ${L[q.c]} es correcta porque: ${esc(q.o[q.c][1])}</p>`
+         :`<p class="why">Marcaste ${L[a]} y está mal: ${esc(q.o[a][1])}</p><p>La respuesta correcta es la <b>${L[q.c]}</b>: ${esc(q.o[q.c][1])}</p>`)+
+      `<p>${esc(q.r)}</p></div>`;
+  }
+  return `<section class="q" id="q${n}"><div class="qh">PREGUNTA ${String(n).padStart(2,'0')}</div><div class="qt">Pregunta ${n}</div><p class="qp">${esc(q.t)}</p>${q.code?`<pre>${esc(q.code)}</pre>`:''}${ops}${fb}</section>`;
+}
+function render(){
+  const v=Object.keys(ans),ok=v.filter(k=>ans[k]===Q[k].c).length;
+  document.getElementById('ok').textContent=ok;
+  document.getElementById('bad').textContent=v.length-ok;
+  document.getElementById('done').textContent=v.length;
+  document.getElementById('tot').textContent=Q.length;
+  document.getElementById('pb').style.width=(v.length/Q.length*100)+'%';
+  let h=order.map((qi,i)=>card(qi,i+1)).join('');
+  if(v.length===Q.length)h+=`<div class="end"><strong>${ok}/${Q.length}</strong><p>${ok===Q.length?'¡Perfecto! Dominas la práctica.':'Revisa las retroalimentaciones de las que fallaste y vuelve a intentarlo con “Mezclar preguntas”.'}</p></div>`;
+  list.innerHTML=h;
+}
+list.addEventListener('click',e=>{
+  const b=e.target.closest('.op');if(!b||b.disabled)return;
+  const qi=+b.dataset.q;ans[qi]=+b.dataset.o;save();
+  const y=b.closest('.q').getBoundingClientRect().top+scrollY;render();
+  const n=order.indexOf(qi)+1;const el=document.getElementById('q'+n);
+  if(el&&Math.abs(el.getBoundingClientRect().top+scrollY-y)>4)el.scrollIntoView({block:'start'});
+});
+document.getElementById('reset').onclick=()=>{ans={};save();render();scrollTo(0,0)};
+document.getElementById('mix').onclick=()=>{
+  for(let i=order.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[order[i],order[j]]=[order[j],order[i]]}
+  ans={};save();render();scrollTo(0,0);
+};
+render();
+}
+</script>
